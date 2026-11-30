@@ -12,8 +12,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Guarda os dados de uma conta. Os getters leem os atributos. alterar e pagar
- * validam as mudanças; não existem setters que permitam ignorar essas regras.
+ * Guarda os dados de uma conta. Os getters leem os atributos e os setters
+ * alteram descrição, beneficiário, valor e vencimento, sempre validando os
+ * dados.
  */
 public class Conta {
 
@@ -71,8 +72,8 @@ public class Conta {
     }
 
     /**
-     * Atualiza os dados editáveis de uma conta. Faz o papel de uma alteração
-     * controlada de vários atributos, em vez de oferecer setters independentes.
+     * Atualiza os dados editáveis de uma conta. Valida todos os dados antes e
+     * depois usa os setters, para a conta não ficar alterada pela metade.
      *
      * @param descricao nova descrição obrigatória
      * @param beneficiario novo beneficiário obrigatório
@@ -94,10 +95,10 @@ public class Conta {
             throw new IllegalArgumentException("Informe a data de vencimento.");
         }
 
-        this.descricao = novaDescricao;
-        this.beneficiario = novoBeneficiario;
-        this.valor = valor.setScale(2);
-        this.vencimento = vencimento;
+        setDescricao(novaDescricao);
+        setBeneficiario(novoBeneficiario);
+        setValor(valor);
+        setVencimento(vencimento);
     }
 
     /**
@@ -227,5 +228,55 @@ public class Conta {
      */
     public LocalDate getVencimento() {
         return vencimento;
+    }
+
+    /**
+     * Setter: troca a descrição da despesa. Não aceita texto vazio.
+     *
+     * @param descricao nova descrição da despesa
+     * @throws IllegalArgumentException se a descrição estiver vazia
+     */
+    public void setDescricao(String descricao) {
+        this.descricao = textoObrigatorio(descricao);
+    }
+
+    /**
+     * Setter: troca o beneficiário da conta. Não aceita texto vazio.
+     *
+     * @param beneficiario novo beneficiário da conta
+     * @throws IllegalArgumentException se o beneficiário estiver vazio
+     */
+    public void setBeneficiario(String beneficiario) {
+        this.beneficiario = textoObrigatorio(beneficiario);
+    }
+
+    /**
+     * Setter: troca o valor original da conta. Exemplo: uma conta de 500.00 com
+     * 150.00 pagos aceita setValor(300.00), mas recusa setValor(100.00).
+     *
+     * @param valor novo valor, maior que zero e com no máximo duas casas
+     * decimais
+     * @throws IllegalArgumentException se o valor for inválido ou menor que o
+     * total pago
+     */
+    public void setValor(BigDecimal valor) {
+        validarValor(valor);
+        if (valor.compareTo(valorPago) < 0) {
+            throw new IllegalArgumentException("O valor não pode ser menor que o total já pago.");
+        }
+        this.valor = valor.setScale(2);
+    }
+
+    /**
+     * Setter: troca a data de vencimento.
+     *
+     * @param vencimento nova data de vencimento
+     * @throws IllegalArgumentException se a data não for informada
+     */
+    public void setVencimento(LocalDate vencimento) {
+        if (vencimento == null) {
+            throw new IllegalArgumentException("Informe a data de vencimento.");
+        }
+        this.vencimento = vencimento;
     }
 }
